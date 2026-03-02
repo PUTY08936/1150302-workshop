@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 工作坊 - 報名即時儀表板</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&family=Archivo+Black&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-yellow: #FFFF00;
+            --accent-pink: #FF00FF;
+            --accent-blue: #0000FF;
+            --accent-green: #00FF00;
+            --black: #000000;
+        }
+
+        body {
+            background-color: var(--bg-yellow);
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--black);
+            padding: 20px;
+        }
+
+        .brutal-card {
+            background: white;
+            border: 4px solid var(--black);
+            box-shadow: 8px 8px 0px 0px var(--black);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: white;
+            display: inline-block;
+            padding: 5px 15px;
+            border: 4px solid var(--black);
+            box-shadow: 6px 6px 0px 0px var(--black);
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--black);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            border: 2px solid var(--black);
+            padding: 12px;
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) { background: #f0f0f0; }
+
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid var(--black);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="max-w-6xl mx-auto">
+
+    <header class="mb-12 mt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-5xl font-black italic uppercase leading-none">
+                AI Workshop<br><span class="bg-black text-white px-2">DASHBOARD</span>
+            </h1>
+            <p class="font-bold mt-2">即時數據監控中心 / 數據驅動決策</p>
+        </div>
+        <button onclick="fetchData()" class="brutal-card bg-white px-6 py-3 font-black text-xl hover:bg-black hover:text-white transition-colors">
+            🔄 重新整理資料
+        </button>
+    </header>
+
+    <div id="loading" class="flex flex-col items-center py-20">
+        <div class="loader mb-4"></div>
+        <p class="font-black text-2xl">FETCHING DATA...</p>
+    </div>
+
+    <div id="dashboardContent" style="display: none;">
+        <!-- 核心指標 -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="brutal-card stat-box bg-white">
+                <p class="font-black uppercase">總報名人數</p>
+                <div id="totalRegistrations" class="stat-value text-blue-600">0</div>
+            </div>
+            <div class="brutal-card stat-box bg-pink-400">
+                <p class="font-black uppercase">今日新增</p>
+                <div id="todayRegistrations" class="stat-value text-white">0</div>
+            </div>
+            <div class="brutal-card stat-box bg-green-400">
+                <p class="font-black uppercase">點心需求率</p>
+                <div id="snackRate" class="stat-value text-black">0%</div>
+            </div>
+            <div class="brutal-card stat-box bg-white">
+                <p class="font-black uppercase">目標達成率</p>
+                <div id="goalRate" class="stat-value text-purple-600">0%</div>
+            </div>
+        </div>
+
+        <!-- 圖表區 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <div class="brutal-card p-6 bg-white">
+                <h3 class="font-black text-xl mb-4 border-b-4 border-black pb-2">職稱分佈佔比</h3>
+                <canvas id="titleChart"></canvas>
+            </div>
+            <div class="brutal-card p-6 bg-white">
+                <h3 class="font-black text-xl mb-4 border-b-4 border-black pb-2">AI 使用頻率分析</h3>
+                <canvas id="freqChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 詳細清單 -->
+        <h2 class="section-title">報名名單 LIST</h2>
+        <div class="brutal-card bg-white mb-20">
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>單位</th>
+                            <th>職稱</th>
+                            <th>工具經驗</th>
+                            <th>點心</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 資料由 JS 填入 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwCDlIuMxKhZ9pq0e2-RrzLpaRSpXYHROFFruKmoyWBeEnvR-lJY1jBfrar6M0wZscnTQ/exec';
+        let titleChart, freqChart;
+
+        async function fetchData() {
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('dashboardContent').style.display = 'none';
+
+            try {
+                const response = await fetch(scriptURL);
+                const data = await response.json();
+                renderDashboard(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('抓取資料失敗，請確認 Apps Script 已正確部署。');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboardContent').style.display = 'block';
+            }
+        }
+
+        function renderDashboard(data) {
+            // 1. 核心指標計算
+            const total = data.length;
+            document.getElementById('totalRegistrations').innerText = total;
+            
+            const today = new Date().toLocaleDateString();
+            const todayCount = data.filter(d => new Date(d.時間戳記).toLocaleDateString() === today).length;
+            document.getElementById('todayRegistrations').innerText = todayCount;
+
+            const snackCount = data.filter(d => d.茶水點心 === '是').length;
+            document.getElementById('snackRate').innerText = total > 0 ? Math.round((snackCount / total) * 100) + '%' : '0%';
+
+            const goal = 40; // 假設目標 40 人
+            document.getElementById('goalRate').innerText = Math.round((total / goal) * 100) + '%';
+
+            // 2. 表格渲染
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = '';
+            data.slice().reverse().forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.姓名}</td>
+                    <td>${row.單位}</td>
+                    <td>${row.職稱}</td>
+                    <td class="text-sm">${row.工具經驗}</td>
+                    <td class="${row.茶水點心 === '是' ? 'text-pink-600' : ''}">${row.茶水點心}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 3. 圖表更新
+            updateCharts(data);
+        }
+
+        function updateCharts(data) {
+            // 職稱統計
+            const titles = {};
+            data.forEach(d => titles[d.職稱] = (titles[d.職稱] || 0) + 1);
+            
+            if (titleChart) titleChart.destroy();
+            titleChart = new Chart(document.getElementById('titleChart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(titles),
+                    datasets: [{
+                        data: Object.values(titles),
+                        backgroundColor: ['#FF00FF', '#0000FF', '#00FF00', '#FFFF00', '#00FFFF'],
+                        borderWidth: 3,
+                        borderColor: '#000'
+                    }]
+                },
+                options: { plugins: { legend: { labels: { font: { weight: 'bold' } } } } }
+            });
+
+            // 頻率統計
+            const freqs = {};
+            data.forEach(d => freqs[d.使用頻率] = (freqs[d.使用頻率] || 0) + 1);
+            
+            if (freqChart) freqChart.destroy();
+            freqChart = new Chart(document.getElementById('freqChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(freqs),
+                    datasets: [{
+                        label: '人數',
+                        data: Object.values(freqs),
+                        backgroundColor: '#00FF00',
+                        borderWidth: 3,
+                        borderColor: '#000'
+                    }]
+                },
+                options: { 
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // 初始讀取
+        window.onload = fetchData;
+    </script>
+</body>
+</html>
