@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 驅動教學行政效率翻倍工作坊 - 報名表</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&family=Archivo+Black&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-yellow: #FFFF00;
+            --accent-pink: #FF00FF;
+            --accent-blue: #0000FF;
+            --black: #000000;
+        }
+
+        body {
+            background-color: var(--bg-yellow);
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--black);
+            padding: 20px;
+        }
+
+        .brutal-card {
+            background: white;
+            border: 4px solid var(--black);
+            box-shadow: 8px 8px 0px 0px var(--black);
+            transition: transform 0.1s;
+        }
+
+        .brutal-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 10px 10px 0px 0px var(--black);
+        }
+
+        .brutal-input {
+            border: 3px solid var(--black);
+            padding: 12px;
+            width: 100%;
+            font-weight: 700;
+            outline: none;
+            box-shadow: 4px 4px 0px 0px var(--black);
+        }
+
+        .brutal-input:focus {
+            background-color: #f0f0f0;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px 0px var(--black);
+        }
+
+        .brutal-btn {
+            background: var(--accent-pink);
+            color: white;
+            border: 3px solid var(--black);
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            box-shadow: 6px 6px 0px 0px var(--black);
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .brutal-btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px 0px var(--black);
+            background: var(--accent-blue);
+        }
+
+        .brutal-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-container input {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--black);
+            box-shadow: 3px 3px 0px 0px var(--black);
+            background: white;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .checkbox-container input:checked {
+            background: var(--accent-blue);
+        }
+
+        .checkbox-container input:checked::after {
+            content: "✓";
+            color: white;
+            position: absolute;
+            left: 3px;
+            top: -3px;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 2px solid var(--black);
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .blue-tag { background: var(--accent-blue); color: white; }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            background: white;
+            display: inline-block;
+            padding: 5px 15px;
+            border: 4px solid var(--black);
+            box-shadow: 6px 6px 0px 0px var(--black);
+        }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 10px solid black;
+        }
+    </style>
+</head>
+<body class="max-w-4xl mx-auto">
+
+    <div id="loadingOverlay">
+        <h2 class="text-6xl font-black italic mb-4 text-center">SENDING...</h2>
+        <p class="text-xl font-bold">正在將資料存入 Google Sheets</p>
+    </div>
+
+    <!-- Header Section -->
+    <header class="mb-12 mt-8">
+        <div class="brutal-card bg-white p-8">
+            <div class="tag blue-tag">EDUCATION & TRAINING</div>
+            <h1 class="text-4xl md:text-6xl font-black leading-none mb-4 italic">
+                生成式 AI 驅動<br>
+                <span class="text-white" style="text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000; -webkit-text-stroke: 2px black;">教學行政效率翻倍</span><br>
+                工作坊
+            </h1>
+            <p class="text-xl font-bold mt-6 border-l-8 border-black pl-4">
+                不再被 Deadline 追著跑！請填寫以下報名資訊。
+            </p>
+        </div>
+    </header>
+
+    <!-- Registration Form -->
+    <section class="mb-20">
+        <h2 class="section-title">立即報名 JOIN US</h2>
+        <form id="regForm" class="brutal-card p-8 bg-white space-y-8">
+            
+            <!-- Basic Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block font-black mb-2 uppercase">姓名 Full Name</label>
+                    <input type="text" name="name" required class="brutal-input" placeholder="您的姓名">
+                </div>
+                <div>
+                    <label class="block font-black mb-2 uppercase">電子郵件 Email</label>
+                    <input type="email" name="email" required class="brutal-input" placeholder="yourname@chimei.org.tw">
+                </div>
+                <div>
+                    <label class="block font-black mb-2 uppercase">單位 Department</label>
+                    <input type="text" name="department" required class="brutal-input" placeholder="所屬單位名稱">
+                </div>
+                <div>
+                    <label class="block font-black mb-2 uppercase">職稱 Title (必填)</label>
+                    <select name="title" required class="brutal-input">
+                        <option value="">請選擇您的職稱</option>
+                        <option value="醫師">醫師</option>
+                        <option value="護理師">護理師</option>
+                        <option value="醫事人員">醫事人員</option>
+                        <option value="行政人員">行政人員</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="border-2 border-black">
+
+            <!-- AI Survey -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                    <label class="block font-black text-xl mb-4 bg-yellow-300 p-2 inline-block border-2 border-black">【AI 使用頻率】</label>
+                    <div class="space-y-2">
+                        <label class="checkbox-container"><input type="radio" name="frequency" value="重度" required> 重度使用者</label>
+                        <label class="checkbox-container"><input type="radio" name="frequency" value="中度"> 中度使用者</label>
+                        <label class="checkbox-container"><input type="radio" name="frequency" value="輕度"> 輕度使用者</label>
+                        <label class="checkbox-container"><input type="radio" name="frequency" value="新手"> 新手</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-black text-xl mb-4 bg-cyan-300 p-2 inline-block border-2 border-black">【工具經驗】(可複選)</label>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label class="checkbox-container"><input type="checkbox" name="tools" value="ChatGPT"> ChatGPT</label>
+                        <label class="checkbox-container"><input type="checkbox" name="tools" value="Gemini"> Gemini</label>
+                        <label class="checkbox-container"><input type="checkbox" name="tools" value="Copilot"> Copilot</label>
+                        <label class="checkbox-container"><input type="checkbox" name="tools" value="Midjourney"> Midjourney</label>
+                        <label class="checkbox-container"><input type="checkbox" name="tools" value="NotionAI"> 寫作輔助工具</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-black text-xl mb-4 bg-pink-300 p-2 inline-block border-2 border-black">【需求痛點】(至多選 2 項)</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label class="checkbox-container"><input type="checkbox" name="painPoints" value="文案撰寫"> 文案撰寫</label>
+                    <label class="checkbox-container"><input type="checkbox" name="painPoints" value="會議記錄"> 會議記錄</label>
+                    <label class="checkbox-container"><input type="checkbox" name="painPoints" value="數據處理"> 數據處理</label>
+                    <label class="checkbox-container"><input type="checkbox" name="painPoints" value="簡報製作"> 簡報製作</label>
+                    <label class="checkbox-container"><input type="checkbox" name="painPoints" value="資訊檢索"> 資訊檢索</label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-black mb-2 uppercase">【會前補充】想對講師說的話：</label>
+                <textarea name="message" class="brutal-input h-32" placeholder="請輸入您在工作上遇到的困難..."></textarea>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="font-bold">
+                    <p>是否需要茶水點心？</p>
+                    <div class="flex gap-6 mt-2">
+                        <label class="checkbox-container"><input type="radio" name="snack" value="是" required> 是 YES</label>
+                        <label class="checkbox-container"><input type="radio" name="snack" value="否"> 否 NO</label>
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="brutal-btn">
+                    發送報名表 SEND FORM !
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <script>
+        // 設定 Apps Script 產生的網頁應用程式網址
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwCDlIuMxKhZ9pq0e2-RrzLpaRSpXYHROFFruKmoyWBeEnvR-lJY1jBfrar6M0wZscnTQ/exec';
+
+        const form = document.getElementById('regForm');
+        const overlay = document.getElementById('loadingOverlay');
+        const btn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            overlay.style.display = 'flex';
+            btn.disabled = true;
+
+            const formData = new FormData(form);
+            
+            // 處理工具經驗複選框
+            const tools = [];
+            document.querySelectorAll('input[name="tools"]:checked').forEach(el => tools.push(el.value));
+            formData.set('tools', tools.join(', '));
+
+            // 處理需求痛點複選框
+            const painPoints = [];
+            document.querySelectorAll('input[name="painPoints"]:checked').forEach(el => painPoints.push(el.value));
+            formData.set('painPoints', painPoints.join(', '));
+
+            fetch(scriptURL, { method: 'POST', body: formData })
+                .then(response => {
+                    overlay.style.display = 'none';
+                    btn.innerText = "SUCCESS! 報名成功";
+                    btn.style.backgroundColor = "#00FF00";
+                    btn.style.color = "black";
+                    form.reset();
+                    alert('報名資料已成功傳送至 Google Sheets！');
+                })
+                .catch(error => {
+                    overlay.style.display = 'none';
+                    btn.disabled = false;
+                    console.error('Error!', error.message);
+                    alert('傳送發生錯誤，請確認網址是否正確或權限是否已開啟。');
+                });
+        });
+    </script>
+</body>
+</html>
